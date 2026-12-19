@@ -15,9 +15,13 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # The newest stable Python is an early warning only
+    continue-on-error: ${{ matrix.python-version == '3.x' }}
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        include:
+          - python-version: "3.x"
 
     steps:
       - uses: actions/checkout@v3
@@ -37,6 +41,7 @@ jobs:
         run: |
           pytest --cov fixms
       - name: Upload coverage reports to Codecov
+        if: matrix.python-version != '3.x'
         uses: codecov/codecov-action@v4.0.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
